@@ -35,12 +35,13 @@ function productCard(product, index) {
   const article = document.createElement('article');
   article.className = 'product-card';
 
-  const [start, end] = palettes[index % palettes.length];
   const visual = document.createElement('div');
   visual.className = 'product-visual';
-  visual.style.background = `linear-gradient(145deg, ${start}, ${end})`;
-  visual.setAttribute('aria-hidden', 'true');
-  visual.textContent = product.category.slice(0, 2);
+  const image = document.createElement('img');
+  image.src = `/images/${product.id}.jpg`;
+  image.alt = product.name;
+  image.loading = 'lazy';
+  visual.append(image);
 
   const body = document.createElement('div');
   body.className = 'product-body';
