@@ -5,6 +5,33 @@ const searchInput = document.querySelector('#search');
 const categorySelect = document.querySelector('#category');
 const budgetSelect = document.querySelector('#budget');
 const stockInput = document.querySelector('#stock');
+const occasionSelect = document.querySelector('#occasion');
+
+// Same dialect aliases the MCP search uses, so manual search understands them too.
+const QUERY_ALIASES = { فخار: 'خزف', هديه: 'هدية', بيت: 'بيت جديد', جواز: 'زفاف', فرح: 'زفاف', سفرة: 'عزومة', سفره: 'عزومة' };
+
+const toast = document.querySelector('#ask-toast');
+let toastTimer;
+function showToast(message) {
+  toast.textContent = message;
+  toast.hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => { toast.hidden = true; }, 4500);
+}
+
+// aiconnect-chat has no public prefill/send API (attributes + show/hide only),
+// so copy the question and take the visitor to the chat to paste it.
+async function askAssistant(question) {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(question);
+    copied = true;
+  } catch { /* clipboard may need permission; the toast still shows the question */ }
+  document.querySelector('#assistant').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(copied
+    ? 'اتنسخ سؤالك — الصقه في محادثة المساعد واضغط إرسال.'
+    : `اسأل المساعد: «${question}»`);
+}
 
 const palettes = [
   ['#0d5c63', '#083f45'],
@@ -76,13 +103,23 @@ function productCard(product, index) {
   stock.textContent = product.inStock ? 'متاح الآن' : 'غير متاح حاليًا';
   priceRow.append(price, stock);
 
-  body.append(meta, title, description, facts, priceRow);
+  const ask = document.createElement('button');
+  ask.type = 'button';
+  ask.className = 'ask-button';
+  ask.textContent = 'اسأل المساعد عنها';
+  ask.setAttribute('aria-label', `اسأل المساعد عن ${product.name}`);
+  ask.addEventListener('click', () =>
+    askAssistant(`كلمني عن «${product.name}»: سعرها وخامتها ومدة تجهيزها، وتنفع هدية؟`));
+
+  body.append(meta, title, description, facts, priceRow, ask);
   article.append(visual, body);
   return article;
 }
 
 function render() {
-  const query = normalize(searchInput.value);
+  const rawQuery = searchInput.value.trim();
+  const query = normalize(QUERY_ALIASES[rawQuery] ?? QUERY_ALIASES[normalize(rawQuery)] ?? rawQuery);
+  const occasion = occasionSelect.value;
   const category = categorySelect.value;
   const budget = budgetSelect.value ? Number(budgetSelect.value) : Infinity;
   const stockOnly = stockInput.checked;
@@ -94,6 +131,7 @@ function render() {
     return (
       (!query || haystack.includes(query)) &&
       (!category || product.category === category) &&
+      (!occasion || product.occasions.includes(occasion)) &&
       product.priceEGP <= budget &&
       (!stockOnly || product.inStock)
     );
@@ -117,6 +155,12 @@ async function loadProducts() {
       option.textContent = category;
       categorySelect.append(option);
     }
+    for (const occasion of [...new Set(products.flatMap((product) => product.occasions))].sort()) {
+      const option = document.createElement('option');
+      option.value = occasion;
+      option.textContent = occasion;
+      occasionSelect.append(option);
+    }
     render();
   } catch (error) {
     count.textContent = 'تعذر تحميل المنتجات';
@@ -126,7 +170,7 @@ async function loadProducts() {
   }
 }
 
-for (const control of [searchInput, categorySelect, budgetSelect, stockInput]) {
+for (const control of [searchInput, categorySelect, occasionSelect, budgetSelect, stockInput]) {
   control.addEventListener('input', render);
   control.addEventListener('change', render);
 }
@@ -142,3 +186,21 @@ window.setTimeout(() => {
 }, 8000);
 
 void loadProducts();
+
+for (const chip of document.querySelectorAll('.chip')) {
+  chip.addEventListener('click', () => askAssistant(chip.dataset.question));
+}
+
+const navToggle = document.querySelector('.nav-toggle');
+const siteNav = document.querySelector('#site-nav');
+navToggle.addEventListener('click', () => {
+  const open = siteNav.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'إغلاق قائمة التنقل' : 'فتح قائمة التنقل');
+});
+siteNav.addEventListener('click', (event) => {
+  if (event.target.closest('a')) {
+    siteNav.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+});

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { callTool, estimateDelivery, getProduct, searchProducts } from './catalog.mjs';
+import { TOOLS, callTool, estimateDelivery, getProduct, searchProducts } from './catalog.mjs';
 
 test('search combines occasion, budget, and stock', () => {
   const result = searchProducts({ occasion: 'هدية', maxPriceEGP: 700, inStockOnly: true });
@@ -46,4 +46,11 @@ test('search can sort cheapest first and guides empty results', () => {
   const empty = searchProducts({ category: 'فضة', maxPriceEGP: 100 });
   assert.equal(empty.count, 0);
   assert.match(empty.note, /widening the budget/);
+});
+
+test('every tool declares its own outputSchema', () => {
+  const byName = Object.fromEntries(TOOLS.map((tool) => [tool.name, tool]));
+  assert.ok(byName.search_products.outputSchema.properties.products);
+  assert.ok(byName.get_product.outputSchema.properties.product);
+  assert.ok(byName.estimate_delivery.outputSchema.properties.feeEGP);
 });

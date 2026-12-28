@@ -21,10 +21,13 @@
         <span class="brand-mark" aria-hidden="true">ح</span>
         <span>
           <strong>سوق الحرف</strong>
-          <small>صنع في مصر</small>
+          <small>نموذج مستوحى من الحرف المصرية</small>
         </span>
       </a>
-      <nav aria-label="التنقل الرئيسي">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="فتح قائمة التنقل">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" aria-label="التنقل الرئيسي">
         <a href="#products">المنتجات</a>
         <a href="#assistant">المساعد</a>
         <a href="#how">إزاي بيشتغل؟</a>
@@ -35,7 +38,7 @@
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">حرف مصرية · بحث بالعربي · أدوات حقيقية</p>
+          <p class="eyebrow">كتالوج تجريبي مستوحى من الحرف المصرية · بحث بالعربي</p>
           <h1 id="hero-title">هدية لها حكاية،<br />من غير ما تلف السوق كله.</h1>
           <p class="hero-lead">
             اسأل المساعد عن هدية أو قطعة لبيت جديد بميزانيتك. هيبحث في كتالوج النموذج بأدوات MCP،
@@ -48,7 +51,6 @@
           <ul class="trust-list" aria-label="مزايا النموذج">
             <li>الإجابة على حساب الذكاء الاصطناعي الخاص بالزائر</li>
             <li>لا طلب ولا دفع داخل النموذج</li>
-            <li>الأسعار والمنتجات بيانات تجريبية</li>
           </ul>
         </div>
 
@@ -64,7 +66,7 @@
           <div class="section-heading">
             <div>
               <p class="eyebrow">الكتالوج</p>
-              <h2>قطع مختارة من ورش مصرية</h2>
+              <h2>قطع تجريبية مستوحاة من الحرف المصرية</h2>
             </div>
             <p id="result-count" class="result-count" aria-live="polite">جارٍ تحميل المنتجات…</p>
           </div>
@@ -78,6 +80,12 @@
               الفئة
               <select id="category" name="category">
                 <option value="">كل الفئات</option>
+              </select>
+            </label>
+            <label>
+              المناسبة
+              <select id="occasion" name="occasion">
+                <option value="">كل المناسبات</option>
               </select>
             </label>
             <label>
@@ -109,6 +117,12 @@
             <p>
               جرّب: «عايز هدية بيت جديد أقل من 800 جنيه» أو «التوصيل للإسكندرية بكام وبياخد قد إيه؟»
             </p>
+          </div>
+
+          <div class="prompt-chips" role="group" aria-label="أسئلة جاهزة للمساعد">
+            <button type="button" class="chip" data-question="عايز هدية بيت جديد أقل من 800 جنيه، ترشح إيه؟">هدية بيت جديد أقل من 800 جنيه</button>
+            <button type="button" class="chip" data-question="إيه المتاح من الخزف دلوقتي وبكام؟">إيه المتاح من الخزف؟</button>
+            <button type="button" class="chip" data-question="التوصيل للإسكندرية بكام وبياخد قد إيه؟">توصيل الإسكندرية</button>
           </div>
 
           <p class="frame-notice" hidden>
@@ -158,6 +172,9 @@
         </ol>
       </section>
     </main>
+
+    <a class="sticky-ask" href="#assistant">اسأل المساعد</a>
+    <p id="ask-toast" class="ask-toast" role="status" aria-live="polite" hidden></p>
 
     <footer>
       <p>سوق الحرف — نموذج مفتوح لاختبار تجربة شراء عربية مع AI Connect.</p>

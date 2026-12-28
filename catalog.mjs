@@ -235,18 +235,6 @@ export const TOOLS = [
         error: { type: 'string' },
       },
     },
-    outputSchema: {
-      type: 'object',
-      properties: { product: PRODUCT_SCHEMA, note: { type: 'string' }, error: { type: 'string' } },
-    },
-    outputSchema: {
-      type: 'object',
-      properties: {
-        governorate: { type: 'string' }, feeEGP: { type: 'number' },
-        minDays: { type: 'number' }, maxDays: { type: 'number' },
-        currency: { type: 'string' }, note: { type: 'string' }, error: { type: 'string' },
-      },
-    },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
@@ -260,6 +248,10 @@ export const TOOLS = [
         id: { type: 'string', description: 'Product id returned by search_products.' },
       },
       required: ['id'],
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { product: PRODUCT_SCHEMA, note: { type: 'string' }, error: { type: 'string' } },
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
@@ -278,6 +270,14 @@ export const TOOLS = [
         },
       },
       required: ['governorate'],
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        governorate: { type: 'string' }, feeEGP: { type: 'number' },
+        minDays: { type: 'number' }, maxDays: { type: 'number' },
+        currency: { type: 'string' }, note: { type: 'string' }, error: { type: 'string' },
+      },
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
