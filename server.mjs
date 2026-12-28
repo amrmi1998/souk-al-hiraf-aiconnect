@@ -117,7 +117,9 @@ async function handleStatic(request, response, pathname) {
 }
 
 export function handleRequest(request, response) {
-  const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+  const url = new URL(request.url ?? '/', 'http://localhost');
+  const rewritten = url.searchParams.get('__path');
+  const pathname = rewritten ? `/${rewritten.replace(/^\/+/, '')}` : url.pathname;
   if (serveDiscovery(request, response, pathname, PORT)) return;
   const handled = pathname === '/api/mcp' ? handleMcp(request, response) : handleStatic(request, response, pathname);
   handled.catch((error) => {

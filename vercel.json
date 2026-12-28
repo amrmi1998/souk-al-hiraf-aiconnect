@@ -5,5 +5,10 @@
       "includeFiles": "{public/**,node_modules/@tensorpass/aiconnect-elements/dist/aiconnect-elements.js}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api?__path=$1"
+    }
+  ]
 }
