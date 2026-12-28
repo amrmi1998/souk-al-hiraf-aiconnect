@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="نموذج عربي لمتجر حرف مصرية يستخدم AI Connect وأدوات MCP للبحث في المنتجات وتقدير التوصيل."
+    />
+    <title>سوق الحرف | مساعد شراء بالذكاء الاصطناعي</title>
+    <link rel="mcp" href="/mcp/server-card" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/vendor/aiconnect-elements.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#products">تخطي إلى المنتجات</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="سوق الحرف - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">ح</span>
+        <span>
+          <strong>سوق الحرف</strong>
+          <small>صنع في مصر</small>
+        </span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="#products">المنتجات</a>
+        <a href="#assistant">المساعد</a>
+        <a href="#how">إزاي بيشتغل؟</a>
+      </nav>
+      <span class="demo-badge">نموذج تجريبي</span>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">حرف مصرية · بحث بالعربي · أدوات حقيقية</p>
+          <h1 id="hero-title">هدية لها حكاية،<br />من غير ما تلف السوق كله.</h1>
+          <p class="hero-lead">
+            اسأل المساعد عن هدية أو قطعة لبيت جديد بميزانيتك. هيبحث في كتالوج النموذج بأدوات MCP،
+            ويعرض السعر والخامة ومدة التجهيز قبل ما يقترح.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#assistant">اسأل المساعد</a>
+            <a class="button button-secondary" href="#products">تصفح بنفسك</a>
+          </div>
+          <ul class="trust-list" aria-label="مزايا النموذج">
+            <li>الإجابة على حساب الذكاء الاصطناعي الخاص بالزائر</li>
+            <li>لا طلب ولا دفع داخل النموذج</li>
+            <li>الأسعار والمنتجات بيانات تجريبية</li>
+          </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="arch arch-large"><span>خيامية</span></div>
+          <div class="arch arch-small"><span>خزف</span></div>
+          <div class="sun-disc"></div>
+          <div class="pattern-strip"></div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="المنتجات والمساعد">
+        <div class="catalog-panel" id="products">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">الكتالوج</p>
+              <h2>قطع مختارة من ورش مصرية</h2>
+            </div>
+            <p id="result-count" class="result-count" aria-live="polite">جارٍ تحميل المنتجات…</p>
+          </div>
+
+          <form class="filters" id="filters">
+            <label>
+              ابحث بالاسم أو الخامة
+              <input id="search" name="search" type="search" placeholder="مثال: خزف، كتان، هدية" autocomplete="off" />
+            </label>
+            <label>
+              الفئة
+              <select id="category" name="category">
+                <option value="">كل الفئات</option>
+              </select>
+            </label>
+            <label>
+              أقصى سعر
+              <select id="budget" name="budget">
+                <option value="">أي سعر</option>
+                <option value="500">حتى 500 جنيه</option>
+                <option value="800">حتى 800 جنيه</option>
+                <option value="1200">حتى 1,200 جنيه</option>
+                <option value="2000">حتى 2,000 جنيه</option>
+              </select>
+            </label>
+            <label class="check-label">
+              <input id="stock" name="stock" type="checkbox" />
+              المتاح الآن فقط
+            </label>
+          </form>
+
+          <div id="product-grid" class="product-grid" aria-live="polite"></div>
+          <p id="empty-state" class="empty-state" hidden>
+            مفيش منتج مطابق للاختيارات دي. جرّب توسع الميزانية أو تغيّر الفئة.
+          </p>
+        </div>
+
+        <aside class="assistant-panel" id="assistant" aria-labelledby="assistant-title">
+          <div class="assistant-heading">
+            <p class="eyebrow">AI Connect + MCP</p>
+            <h2 id="assistant-title">مساعد سوق الحرف</h2>
+            <p>
+              جرّب: «عايز هدية بيت جديد أقل من 800 جنيه» أو «التوصيل للإسكندرية بكام وبياخد قد إيه؟»
+            </p>
+          </div>
+
+          <p class="frame-notice" hidden>
+            محفظة الذكاء الاصطناعي تعمل في الصفحة الأصلية. افتح النموذج في تبويب مستقل، أو سجّل الدخول من
+            داخل المحادثة.
+          </p>
+
+          <aiconnect-chat
+            variant="inline"
+            locale="ar"
+            mcp="/api/mcp"
+            heading="مساعد سوق الحرف"
+            credit
+            system="أنت مساعد شراء لمتجر حرف مصرية تجريبي اسمه سوق الحرف. أجب بالعربية المصرية الواضحة ما لم يطلب الزائر لغة أخرى. قبل أي ترشيح أو سعر أو معلومة منتج، استخدم search_products أو get_product. قبل أي معلومة توصيل، استخدم estimate_delivery. لا تخترع منتجًا أو سعرًا أو توافرًا. وضّح أن الكتالوج والأسعار والتوصيل بيانات تجريبية، وأن المحادثة لا تنفذ طلبًا أو دفعًا. اسأل عن المناسبة والميزانية إذا كانت المعلومة ناقصة."
+            suggestions='["عايز هدية بيت جديد أقل من 800 جنيه", "إيه المتاح من الخزف دلوقتي؟", "التوصيل للإسكندرية بكام وبياخد قد إيه؟"]'
+            tool-labels='{"search_products":"البحث في المنتجات","get_product":"قراءة تفاصيل المنتج","estimate_delivery":"تقدير التوصيل"}'
+          ></aiconnect-chat>
+          <p id="chat-fallback" class="frame-notice" hidden>
+            تعذر تحميل واجهة المحادثة. تقدر تتصفح المنتجات وتستخدم الفلاتر، أو تحدّث الصفحة بعد التأكد من
+            الاتصال.
+          </p>
+
+          <p class="assistant-note">
+            الأدوات للقراءة فقط: بحث المنتجات، تفاصيل منتج، وتقدير توصيل. لا توجد أداة شراء أو دفع.
+          </p>
+        </aside>
+      </section>
+
+      <section class="how" id="how" aria-labelledby="how-title">
+        <div>
+          <p class="eyebrow">من سؤال إلى إجابة موثقة</p>
+          <h2 id="how-title">المساعد لا يخمّن الكتالوج</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <strong>الزائر يسأل بالعربي</strong>
+            <span>المناسبة والميزانية بلغة طبيعية، من غير نموذج طويل.</span>
+          </li>
+          <li>
+            <strong>النموذج يستدعي أداة MCP</strong>
+            <span>البحث يقيّد الفئة والمناسبة والسعر والتوافر قبل الترشيح.</span>
+          </li>
+          <li>
+            <strong>الإجابة تذكر حدودها</strong>
+            <span>البيانات تجريبية، والتأكيد النهائي عند المتجر قبل أي طلب.</span>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <p>سوق الحرف — نموذج مفتوح لاختبار تجربة شراء عربية مع AI Connect.</p>
+      <p><a href="https://github.com/tensorpass/aiconnect">AI Connect على GitHub</a></p>
+    </footer>
+  </body>
+</html>
