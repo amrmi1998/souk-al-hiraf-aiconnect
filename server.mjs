@@ -29,7 +29,7 @@ const MIME_TYPES = {
 
 function mcpServer() {
   const server = new Server(
-    { name: 'souk-al-hiraf', version: '0.1.0' },
+    { name: 'souk-al-hiraf', version: '0.2.0' },
     { capabilities: { tools: {} } },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
@@ -37,6 +37,7 @@ function mcpServer() {
     const result = callTool(params.name, params.arguments ?? {});
     return {
       isError: Boolean(result.error),
+      structuredContent: result,
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
     };
   });
@@ -58,6 +59,12 @@ async function handleMcp(request, response) {
 async function handleStatic(request, response, pathname) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
+    return;
+  }
+
+  if (pathname === '/api/health') {
+    const body = `${JSON.stringify({ ok: true, service: 'souk-al-hiraf', version: '0.2.0', tools: TOOLS.map((tool) => tool.name) })}\n`;
+    response.writeHead(200, { 'content-type': MIME_TYPES['.json'], 'cache-control': 'no-store' }).end(request.method === 'HEAD' ? undefined : body);
     return;
   }
 
@@ -109,7 +116,7 @@ async function handleStatic(request, response, pathname) {
   }
 }
 
-createServer((request, response) => {
+export function handleRequest(request, response) {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
   if (serveDiscovery(request, response, pathname, PORT)) return;
   const handled = pathname === '/api/mcp' ? handleMcp(request, response) : handleStatic(request, response, pathname);
@@ -117,6 +124,12 @@ createServer((request, response) => {
     console.error(error);
     if (!response.headersSent) response.writeHead(500).end('Internal server error');
   });
-}).listen(PORT, () => {
-  console.log(`Souk Al Hiraf demo on http://localhost:${PORT}`);
-});
+}
+
+export default handleRequest;
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  createServer(handleRequest).listen(PORT, () => {
+    console.log(`Souk Al Hiraf demo on http://localhost:${PORT}`);
+  });
+}

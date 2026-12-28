@@ -53,7 +53,7 @@ add it according to the AI Connect documentation. Do not reuse another site's ke
 
 | Tool | Purpose | Safety |
 | --- | --- | --- |
-| `search_products` | Filter by Arabic category, occasion, maximum EGP price, and stock | Read-only |
+| `search_products` | Filter by Arabic category, occasion, free-text query, maximum EGP price, and stock; optional price/lead-time sort | Read-only |
 | `get_product` | Read maker, city, materials, description, price, stock, and lead time | Read-only |
 | `estimate_delivery` | Estimate a demo fee and delivery window by governorate | Read-only, not a checkout quote |
 
@@ -75,8 +75,20 @@ ALLOWED_ORIGIN=https://shop.example npm start
 npm test
 ```
 
-The tests cover combined filters, numeric-string budgets from a model, invalid-input corrections,
-unknown product ids, delivery estimates, and unknown-tool guidance.
+The nine tests cover combined filters, numeric-string budgets from a model, Arabic free-text
+normalization and aliases, sorting, empty-result guidance, invalid-input corrections, unknown product
+ids, delivery estimates, unknown-tool guidance, and the HTTP health/products/MCP endpoints including
+`structuredContent`.
+
+Tools return both text JSON and MCP `structuredContent`, declare an `outputSchema`, and are annotated
+read-only, non-destructive, idempotent, and closed-world.
+
+## Deploy
+
+The repository includes a Vercel function adapter (`api/index.mjs`) and `vercel.json`, so the same
+handler serves the page, `/api/products`, `/api/health`, discovery documents, and `/api/mcp` in
+production. A TensorPass site key is still required for the full production AI Connect experience on
+a public domain; no key is committed.
 
 ## Design notes
 

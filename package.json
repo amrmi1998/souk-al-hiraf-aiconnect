@@ -1,1 +1,19 @@
-{"dependencies":{"@modelcontextprotocol/sdk":"^1.32.2","@tensorpass/aiconnect-elements":"^0.1.27"},"description":"Arabic RTL artisan-market demo using AI Connect and read-only MCP catalog tools.","engines":{"node":">=20"},"license":"MIT","name":"souk-al-hiraf-aiconnect","private":true,"scripts":{"start":"node server.mjs","test":"node --test catalog.test.mjs"},"type":"module","version":"0.1.0"}
+{
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@tensorpass/aiconnect-elements": "^0.1.27"
+  },
+  "description": "Arabic RTL artisan-market demo using AI Connect and read-only MCP catalog tools.",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "souk-al-hiraf-aiconnect",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test catalog.test.mjs server.test.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

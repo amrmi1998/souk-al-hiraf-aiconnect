@@ -34,3 +34,16 @@ test('delivery estimate is explicit that it is a demo', () => {
 test('unknown tools list the available tools', () => {
   assert.match(callTool('checkout').error, /search_products/);
 });
+
+test('free-text Arabic query normalizes dialect spelling and aliases', () => {
+  assert.ok(searchProducts({ query: 'فخار' }).products.some((product) => product.id === 'clay-tagine'));
+  assert.ok(searchProducts({ query: 'كتان' }).products.some((product) => product.id === 'linen-runner'));
+});
+
+test('search can sort cheapest first and guides empty results', () => {
+  const sorted = searchProducts({ occasion: 'هدية', inStockOnly: true, sort: 'price-asc' });
+  assert.equal(sorted.products[0].id, 'palm-basket');
+  const empty = searchProducts({ category: 'فضة', maxPriceEGP: 100 });
+  assert.equal(empty.count, 0);
+  assert.match(empty.note, /widening the budget/);
+});

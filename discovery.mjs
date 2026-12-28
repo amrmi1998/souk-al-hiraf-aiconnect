@@ -51,7 +51,7 @@ export function serverCard(origin) {
     $schema: SERVER_CARD_SCHEMA,
     name: 'souk-al-hiraf',
     title: 'Souk Al Hiraf',
-    version: '0.1.0',
+    version: '0.2.0',
     description: "Search a demo Egyptian artisan catalog, inspect products, and estimate delivery.",
     remotes: [{ type: 'streamable-http', url: new URL(MCP_PATH, origin).href }],
   };

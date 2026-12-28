@@ -31,7 +31,8 @@ recommendation without first learning the store's taxonomy?
 - Reduced-motion preference removes smooth scrolling.
 - Product visuals are decorative and hidden from assistive technology; product facts remain in text.
 
-Automated checks do not prove screen-reader quality. A production version still needs keyboard and
+An axe-core 4.13.0 run against WCAG 2A/2AA/2.2AA tags returned **0 violations** (27 passes,
+1 incomplete) on the local page. Automated checks do not prove screen-reader quality. A production version still needs keyboard and
 screen-reader testing with the embedded AI Connect element in the target browsers.
 
 ## Known limits

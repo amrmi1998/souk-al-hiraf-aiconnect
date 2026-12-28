@@ -175,11 +175,24 @@ const DELIVERY = {
 export const GOVERNORATES = Object.keys(DELIVERY);
 const HIGHEST_PRICE = Math.max(...PRODUCTS.map((product) => product.priceEGP));
 
+const PRODUCT_SCHEMA = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' }, name: { type: 'string' }, category: { type: 'string' },
+    occasions: { type: 'array', items: { type: 'string' } }, priceEGP: { type: 'number' },
+    maker: { type: 'string' }, city: { type: 'string' },
+    materials: { type: 'array', items: { type: 'string' } },
+    leadTimeDays: { type: 'number' }, inStock: { type: 'boolean' }, description: { type: 'string' },
+  },
+  required: ['id', 'name', 'category', 'occasions', 'priceEGP', 'maker', 'city', 'materials', 'leadTimeDays', 'inStock', 'description'],
+};
+
 export const TOOLS = [
   {
     name: 'search_products',
+    title: 'Search artisan products',
     description:
-      'Search the demo artisan catalog by Arabic category, occasion, maximum price in EGP, and stock. With no arguments, list every product. Use this before recommending a product or quoting a price.',
+      'Search the demo artisan catalog by Arabic category, occasion, free-text query, maximum price in EGP, and stock. With no arguments, list every product. Use this before recommending a product or quoting a price.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -203,12 +216,42 @@ export const TOOLS = [
           type: 'boolean',
           description: 'Set true when the visitor needs an available product now.',
         },
+        query: {
+          type: 'string',
+          description: 'Optional Arabic free text for a material, maker, city, or product word, such as كتان or فخار. Dialect spellings are normalized.',
+        },
+        sort: {
+          type: 'string',
+          enum: ['price-asc', 'price-desc', 'lead-time'],
+          description: 'Optional ordering. Use price-asc when the visitor asks for the cheapest options.',
+        },
       },
     },
-    annotations: { readOnlyHint: true, idempotentHint: true },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        currency: { type: 'string' }, count: { type: 'number' },
+        products: { type: 'array', items: PRODUCT_SCHEMA }, note: { type: 'string' },
+        error: { type: 'string' },
+      },
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { product: PRODUCT_SCHEMA, note: { type: 'string' }, error: { type: 'string' } },
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        governorate: { type: 'string' }, feeEGP: { type: 'number' },
+        minDays: { type: 'number' }, maxDays: { type: 'number' },
+        currency: { type: 'string' }, note: { type: 'string' }, error: { type: 'string' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'get_product',
+    title: 'Get product details',
     description:
       'Get the full demo details for one product by its id from search_products. Use this before answering detailed questions about materials, maker, city, or lead time.',
     inputSchema: {
@@ -218,10 +261,11 @@ export const TOOLS = [
       },
       required: ['id'],
     },
-    annotations: { readOnlyHint: true, idempotentHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'estimate_delivery',
+    title: 'Estimate delivery',
     description:
       'Estimate demo delivery fee and timing to an Egyptian governorate. This is not a checkout quote and does not place an order.',
     inputSchema: {
@@ -235,9 +279,29 @@ export const TOOLS = [
       },
       required: ['governorate'],
     },
-    annotations: { readOnlyHint: true, idempotentHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
+
+const QUERY_ALIASES = { فخار: 'خزف', هدية: 'هدية', هديه: 'هدية', بيت: 'بيت جديد', جواز: 'زفاف', فرح: 'زفاف', سفرة: 'عزومة', سفره: 'عزومة' };
+
+export function normalizeArabic(value) {
+  return String(value ?? '')
+    .toLocaleLowerCase('ar-EG')
+    .replace(/[ً-ٰٟ]/g, '')
+    .replace(/[إأآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .trim();
+}
+
+function matchesQuery(product, rawQuery) {
+  const query = normalizeArabic(rawQuery);
+  if (!query) return true;
+  const alias = QUERY_ALIASES[query] ?? QUERY_ALIASES[rawQuery?.trim()] ?? query;
+  const haystack = normalizeArabic([product.name, product.category, product.maker, product.city, product.description, ...product.materials, ...product.occasions].join(' '));
+  return haystack.includes(normalizeArabic(alias));
+}
 
 function readMaxPrice(value) {
   if (value === undefined || value === null) return { maxPriceEGP: Infinity };
@@ -263,14 +327,18 @@ export function searchProducts(args = {}) {
       (!category || product.category === category) &&
       (!occasion || product.occasions.includes(occasion)) &&
       product.priceEGP <= limit.maxPriceEGP &&
-      (!inStockOnly || product.inStock),
+      (!inStockOnly || product.inStock) &&
+      matchesQuery(product, args.query),
   );
+  if (args.sort === 'price-asc') products.sort((a, b) => a.priceEGP - b.priceEGP);
+  if (args.sort === 'price-desc') products.sort((a, b) => b.priceEGP - a.priceEGP);
+  if (args.sort === 'lead-time') products.sort((a, b) => a.leadTimeDays - b.leadTimeDays);
 
   return {
     currency: 'EGP',
     count: products.length,
     products,
-    note: 'Demo catalog data. Confirm availability and final price with the shop before ordering.',
+    note: products.length ? 'Demo catalog data. Confirm availability and final price with the shop before ordering.' : 'No demo product matches. Suggest widening the budget, removing the stock filter, or choosing another category or occasion.',
   };
 }
 
